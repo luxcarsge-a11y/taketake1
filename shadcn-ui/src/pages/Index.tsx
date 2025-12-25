@@ -1,244 +1,208 @@
-import { Search, Plus } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useLanguage } from '@/lib/language-context';
+import { useAuth } from '@/lib/auth-context';
+import { useListings, useHotSales } from '@/lib/hooks/useListings';
+import { getTranslation, TranslationKey } from '@/lib/i18n';
 import Header from '@/components/Header';
 import Navigation from '@/components/Navigation';
 import MarketplaceCard from '@/components/MarketplaceCard';
 import HotSaleCard from '@/components/HotSaleCard';
-import { useLanguage } from '@/lib/language-context';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Index() {
-  const { t } = useLanguage();
+  const { language } = useLanguage();
+  const { user } = useAuth();
+  const { listings, loading: listingsLoading } = useListings(12);
+  const { hotSales, loading: hotSalesLoading } = useHotSales(6);
 
-  // Mock data - will be replaced with Supabase data
-  const mockMarketplaceItems = [
-    {
-      title: 'iPhone 14 Pro Max 256GB',
-      price: '2,500 GEL',
-      location: 'Tbilisi',
-      timeAgo: '2h ago',
-      imageUrl: '/assets/hero-marketplace-banner.jpg',
-      isVerified: true,
-      isVip: true,
-      saleMode: 'sell' as const,
-    },
-    {
-      title: 'MacBook Pro M2',
-      price: '3,800 GEL',
-      location: 'Batumi',
-      timeAgo: '5h ago',
-      imageUrl: '/assets/hero-marketplace-banner_variant_1.jpg',
-      isVerified: true,
-      isVip: false,
-      saleMode: 'sell' as const,
-    },
-    {
-      title: 'Gaming Console PS5',
-      price: '1,200 GEL',
-      location: 'Kutaisi',
-      timeAgo: '1d ago',
-      imageUrl: '/assets/hero-marketplace-banner_variant_2.jpg',
-      isVerified: false,
-      isVip: false,
-      saleMode: 'exchange' as const,
-    },
-  ];
-
-  const mockHotSales = [
-    {
-      businessName: 'Pizza Palace',
-      description: 'Get 50% off on all large pizzas this weekend!',
-      discount: 50,
-      location: 'Tbilisi Center',
-      expiresIn: '2 days',
-      imageUrl: '/assets/hot-sales-promo.jpg',
-    },
-    {
-      businessName: 'Fitness Club Pro',
-      description: '3 months membership for the price of 2',
-      discount: 33,
-      location: 'Vake, Tbilisi',
-      expiresIn: '5 days',
-      imageUrl: '/assets/hot-sales-promo_variant_1.jpg',
-    },
-  ];
+  const t = (key: string) => getTranslation(language, key as TranslationKey);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
       <Header />
       <Navigation />
 
-      <main className="container mx-auto px-4 py-6">
-        {/* Hero Banner */}
-        <div className="relative mb-8 rounded-lg overflow-hidden">
-          <img
-            src="/assets/hero-marketplace-banner_variant_3.jpg"
-            alt="TakeTake Marketplace"
-            className="w-full h-64 object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent flex items-center">
-            <div className="px-8 text-white">
-              <h2 className="text-4xl font-bold mb-2">{t('auth_welcome')}</h2>
-              <p className="text-xl mb-4">Your Multi-Service Marketplace</p>
-              <Button size="lg" className="bg-yellow-500 hover:bg-yellow-600 text-gray-900">
-                <Plus className="mr-2 h-5 w-5" />
-                {t('market_post_listing')}
+      {/* Hero Section */}
+      <section className="relative h-[500px] overflow-hidden">
+        <img
+          src="/assets/hero-marketplace-banner_variant_4.jpg"
+          alt="TakeTake Marketplace"
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-black/30 flex items-center">
+          <div className="container mx-auto px-6">
+            <h1 className="text-5xl md:text-6xl font-bold text-white mb-4">
+              {t('hero_title')}
+            </h1>
+            <p className="text-xl text-white/90 mb-8 max-w-2xl">
+              {t('hero_subtitle')}
+            </p>
+            <div className="flex gap-4">
+              <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-white">
+                {t('hero_explore')}
+              </Button>
+              <Button size="lg" variant="outline" className="!bg-white !text-gray-900 hover:!bg-gray-100">
+                {t('hero_sell')}
               </Button>
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Search Bar */}
-        <div className="mb-6 flex gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-            <Input
-              placeholder={t('common_search')}
-              className="pl-10 h-12 text-lg"
-            />
-          </div>
-          <Button variant="outline" size="lg">
-            {t('common_filter')}
-          </Button>
-        </div>
-
-        {/* Content Tabs */}
-        <Tabs defaultValue="all" className="w-full">
-          <TabsList className="mb-6">
-            <TabsTrigger value="all">{t('nav_home')}</TabsTrigger>
-            <TabsTrigger value="marketplace">{t('nav_marketplace')}</TabsTrigger>
-            <TabsTrigger value="hot-sales">{t('nav_hot_sales')}</TabsTrigger>
-            <TabsTrigger value="transport">{t('nav_transport')}</TabsTrigger>
-            <TabsTrigger value="delivery">{t('nav_delivery')}</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="all" className="space-y-8">
-            {/* Hot Sales Section */}
-            <section>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-2xl font-bold text-gray-900">{t('hot_sales_title')}</h2>
-                <Button variant="link" className="text-yellow-600">
-                  {t('common_view_all')}
-                </Button>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {mockHotSales.map((sale, index) => (
-                  <HotSaleCard key={index} {...sale} />
-                ))}
-              </div>
-            </section>
-
-            {/* Marketplace Section */}
-            <section>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-2xl font-bold text-gray-900">{t('nav_marketplace')}</h2>
-                <Button variant="link" className="text-yellow-600">
-                  {t('common_view_all')}
-                </Button>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {mockMarketplaceItems.map((item, index) => (
-                  <MarketplaceCard key={index} {...item} />
-                ))}
-              </div>
-            </section>
-
-            {/* Transport Section */}
-            <section className="bg-white rounded-lg p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-2xl font-bold text-gray-900">{t('nav_transport')}</h2>
-                <Button className="bg-yellow-500 hover:bg-yellow-600 text-gray-900">
-                  {t('transport_find_driver')}
-                </Button>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <img src="/assets/driver-transport.jpg" alt="Driver" className="rounded-lg w-full h-48 object-cover" />
-                <div className="md:col-span-2 flex flex-col justify-center">
-                  <p className="text-gray-700 mb-4">
-                    Need a ride? Find verified drivers in your city. Professional transport services for intercity and local trips.
-                  </p>
-                  <Button variant="outline">
-                    {t('transport_become_driver')}
-                  </Button>
-                </div>
-              </div>
-            </section>
-
-            {/* Delivery Section */}
-            <section className="bg-white rounded-lg p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-2xl font-bold text-gray-900">{t('nav_delivery')}</h2>
-                <Button className="bg-yellow-500 hover:bg-yellow-600 text-gray-900">
-                  {t('delivery_post_order')}
-                </Button>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="md:col-span-2 flex flex-col justify-center">
-                  <p className="text-gray-700 mb-4">
-                    Need to send a package? Post your delivery order and verified users will help transport your items safely.
-                  </p>
-                  <p className="text-sm text-gray-500">
-                    {t('delivery_verification_required')}
-                  </p>
-                </div>
-                <img src="/assets/delivery-service.jpg" alt="Delivery" className="rounded-lg w-full h-48 object-cover" />
-              </div>
-            </section>
-          </TabsContent>
-
-          <TabsContent value="marketplace">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {mockMarketplaceItems.map((item, index) => (
-                <MarketplaceCard key={index} {...item} />
-              ))}
+      {/* Hot Sales Section */}
+      <section className="py-16 bg-white">
+        <div className="container mx-auto px-6">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">
+                {t('hot_sales_title')}
+              </h2>
+              <p className="text-gray-600">{t('hot_sales_subtitle')}</p>
             </div>
-          </TabsContent>
+            <Button variant="outline">{t('common_view_all')}</Button>
+          </div>
 
-          <TabsContent value="hot-sales">
+          {hotSalesLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {mockHotSales.map((sale, index) => (
-                <HotSaleCard key={index} {...sale} />
+              {[...Array(6)].map((_, i) => (
+                <Skeleton key={i} className="h-64 rounded-lg" />
               ))}
             </div>
-          </TabsContent>
-
-          <TabsContent value="transport">
-            <div className="text-center py-12">
-              <img src="/assets/driver-transport_variant_1.jpg" alt="Transport" className="mx-auto rounded-lg mb-6 max-w-md" />
-              <h3 className="text-2xl font-bold mb-4">{t('transport_find_driver')}</h3>
-              <p className="text-gray-600 mb-6">Connect with verified drivers for your transportation needs</p>
-              <Button size="lg" className="bg-yellow-500 hover:bg-yellow-600 text-gray-900">
-                {t('transport_become_driver')}
-              </Button>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {hotSales.map((sale) => (
+                <HotSaleCard
+                  key={sale.id}
+                  title={sale.title}
+                  originalPrice={sale.price}
+                  discountedPrice={
+                    sale.discount_percentage
+                      ? sale.price * (1 - sale.discount_percentage / 100)
+                      : sale.price
+                  }
+                  discount={sale.discount_percentage || 0}
+                  image={sale.images[0]?.image_url || '/assets/hot-sales-promo.jpg'}
+                  timeLeft={t('hot_sales_time_left')}
+                />
+              ))}
             </div>
-          </TabsContent>
-
-          <TabsContent value="delivery">
-            <div className="text-center py-12">
-              <img src="/assets/delivery-service_variant_1.jpg" alt="Delivery" className="mx-auto rounded-lg mb-6 max-w-md" />
-              <h3 className="text-2xl font-bold mb-4">{t('delivery_post_order')}</h3>
-              <p className="text-gray-600 mb-6">Post your delivery request and get help from verified users</p>
-              <Button size="lg" className="bg-yellow-500 hover:bg-yellow-600 text-gray-900">
-                {t('delivery_post_order')}
-              </Button>
-            </div>
-          </TabsContent>
-        </Tabs>
-
-        {/* Load More */}
-        <div className="text-center mt-8">
-          <Button variant="outline" size="lg">
-            {t('common_load_more')}
-          </Button>
+          )}
         </div>
-      </main>
+      </section>
+
+      {/* Marketplace Section */}
+      <section className="py-16 bg-gray-50">
+        <div className="container mx-auto px-6">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">
+                🛍️ {t('nav_marketplace')}
+              </h2>
+              <p className="text-gray-600">{t('market_subtitle')}</p>
+            </div>
+            <Button variant="outline">{t('common_view_all')}</Button>
+          </div>
+
+          {listingsLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[...Array(12)].map((_, i) => (
+                <Skeleton key={i} className="h-80 rounded-lg" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {listings.map((listing) => (
+                <MarketplaceCard
+                  key={listing.id}
+                  title={listing.title}
+                  price={`${listing.price} ${listing.currency}`}
+                  location={listing.location || t('market_location')}
+                  image={listing.images[0]?.image_url || '/assets/hero-marketplace-banner_variant_5.jpg'}
+                  rating={4.5}
+                  reviews={0}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Services Section */}
+      <section className="py-16 bg-white">
+        <div className="container mx-auto px-6">
+          <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">
+            {t('services_title')}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 hover:shadow-lg transition-shadow">
+              <img
+                src="/assets/driver-transport.jpg"
+                alt="Driver Services"
+                className="w-full h-48 object-cover rounded-lg mb-6"
+              />
+              <h3 className="text-2xl font-bold text-gray-900 mb-3">
+                {t('services_driver_title')}
+              </h3>
+              <p className="text-gray-600 mb-4">{t('services_driver_desc')}</p>
+              <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+                {t('services_driver_cta')}
+              </Button>
+            </div>
+
+            <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-8 hover:shadow-lg transition-shadow">
+              <img
+                src="/assets/delivery-service.jpg"
+                alt="Delivery Services"
+                className="w-full h-48 object-cover rounded-lg mb-6"
+              />
+              <h3 className="text-2xl font-bold text-gray-900 mb-3">
+                {t('services_delivery_title')}
+              </h3>
+              <p className="text-gray-600 mb-4">{t('services_delivery_desc')}</p>
+              <Button className="w-full bg-green-600 hover:bg-green-700 text-white">
+                {t('services_delivery_cta')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Footer */}
-      <footer className="bg-white border-t mt-12 py-8">
-        <div className="container mx-auto px-4 text-center text-gray-600">
-          <p className="mb-2">© 2025 TakeTake. All rights reserved.</p>
-          <p className="text-sm">Terms of Service | Privacy Policy | Contact Support</p>
+      <footer className="bg-gray-900 text-white py-12">
+        <div className="container mx-auto px-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+              <h3 className="text-xl font-bold mb-4">TakeTake</h3>
+              <p className="text-gray-400">{t('footer_description')}</p>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">{t('footer_company')}</h4>
+              <ul className="space-y-2 text-gray-400">
+                <li>{t('footer_about')}</li>
+                <li>{t('footer_contact')}</li>
+                <li>{t('footer_careers')}</li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">{t('footer_support')}</h4>
+              <ul className="space-y-2 text-gray-400">
+                <li>{t('footer_help')}</li>
+                <li>{t('footer_safety')}</li>
+                <li>{t('footer_terms')}</li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">{t('footer_social')}</h4>
+              <ul className="space-y-2 text-gray-400">
+                <li>Facebook</li>
+                <li>Instagram</li>
+                <li>Twitter</li>
+              </ul>
+            </div>
+          </div>
+          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+            <p>© 2024 TakeTake. {t('footer_rights')}</p>
+          </div>
         </div>
       </footer>
     </div>
